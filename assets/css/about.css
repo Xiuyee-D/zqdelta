@@ -132,7 +132,7 @@ body.about-layout > .site-frame {
 }
 
 .about-biography {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(var(--site-header-height) + 1.25rem);
 }
 
 .home-content {
@@ -180,7 +180,7 @@ body.about-layout > .site-frame {
   font-size: var(--site-section-size);
   font-weight: 650;
   line-height: 1.4;
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(var(--site-header-height) + 1.25rem);
 }
 
 .home-content .section-icon {

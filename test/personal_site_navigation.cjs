@@ -1,6 +1,7 @@
 // Run against bin/dev start; optionally set PERSONAL_SITE_URL.
 const { chromium } = require("@playwright/test");
 const assert = require("node:assert/strict");
+const { checkNavigation, checkStaticNavigation } = require("./navigation_checks.cjs");
 
 async function responsiveFrame(browser, base) {
   const page = await browser.newPage({ viewport: { width: 375, height: 900 } });
@@ -10,6 +11,7 @@ async function responsiveFrame(browser, base) {
     await page.evaluate(() => document.fonts.ready);
     for (const width of [375, 575, 576, 767, 768, 924, 925, 1024, 1100, 1268, 1269, 1279, 1280, 1440, 1920]) {
       await page.setViewportSize({ width, height: 900 });
+      await checkNavigation(page);
       const sample = await page.evaluate(() => {
         const rect = (selector) => {
           const { x, y, width, height } = document.querySelector(selector).getBoundingClientRect();
@@ -23,13 +25,11 @@ async function responsiveFrame(browser, base) {
           article: rect(".blog-detail"),
           outline: getComputedStyle(document.querySelector(".blog-outline")).display !== "none",
           padding: parseFloat(getComputedStyle(document.body).paddingTop),
-          toggleHeight: document.querySelector(".navbar-toggler").getBoundingClientRect().height,
           overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
         };
       });
       assert.ok(Math.abs(sample.nav.height - sample.padding) <= 0.1, `Header and reserved space must match at ${width}px`);
-      assert.equal(sample.padding, width < 576 ? 52 : 60);
-      if (width < 576) assert.ok(sample.toggleHeight >= 44, "Mobile menu must have a usable touch target");
+      assert.equal(sample.padding, width < 576 ? 88 : 60);
       assert.equal(sample.outline, sample.main.width >= 964, `Outline must use available space at ${width}px`);
       assert.ok(Math.abs(sample.article.width - Math.min(sample.main.width, 760)) <= 0.1);
       assert.ok(!sample.overflow, `Responsive frame overflows at ${width}px`);
@@ -117,7 +117,6 @@ async function responsiveFrame(browser, base) {
         const referenceProfile = await page.locator(".about-profile").boundingBox();
         const referenceMain = await page.locator("main").boundingBox();
         for (const section of ["projects", "blog", "awards", "projects"]) {
-          if (width < 576) await page.locator("[data-site-nav-toggle]").click();
           await page.locator(`.navbar a[href="/zqdelta${locale}/${section}/"]`).click();
           await page.waitForLoadState("domcontentloaded");
           await page.evaluate(() => document.fonts.ready);
@@ -221,6 +220,8 @@ async function responsiveFrame(browser, base) {
       `Passed ${samples.length} navigation samples with visible scrollbars: stable positions within and between pages, bilingual details, list restoration, and mobile layout.`
     );
     await responsiveFrame(browser, base);
+    await checkStaticNavigation(browser, base);
+    console.log("Both languages passed direct mobile tabs, parent-section selection and logo return without JavaScript at 320px.");
   } finally {
     await browser.close();
   }

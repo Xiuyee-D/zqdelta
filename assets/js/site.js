@@ -180,28 +180,4 @@
         .catch(() => {});
     });
   });
-
-  const toggle = document.querySelector("[data-site-nav-toggle]");
-  const menu = toggle && document.getElementById(toggle.dataset.siteNavToggle);
-  if (toggle && menu) {
-    const mobile = window.matchMedia("(max-width: 575px)");
-    const setMenu = (open) => {
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.classList.toggle("collapsed", !open);
-      menu.classList.toggle("show", open);
-      menu.inert = mobile.matches && !open;
-    };
-    toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
-    menu.addEventListener("click", (event) => {
-      if (event.target.closest("a")) setMenu(false);
-    });
-    document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
-        setMenu(false);
-        toggle.focus();
-      }
-    });
-    mobile.addEventListener("change", () => setMenu(false));
-    setMenu(false);
-  }
 })();

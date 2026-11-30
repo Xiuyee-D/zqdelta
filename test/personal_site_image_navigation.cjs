@@ -56,8 +56,6 @@ async function navigate(page, link, expectedPath) {
 }
 
 async function blogTab(page) {
-  const toggle = page.locator(".navbar-toggler");
-  if (await toggle.isVisible()) await toggle.click();
   return page.locator('a.nav-link[href$="/zh/blog/"]');
 }
 
@@ -165,7 +163,6 @@ function checkPrepared(probe, label) {
         assert.equal(await page.locator('link[rel="preload"][as="image"]').count(), 1);
 
         policy = { delay: 550 };
-        if (width < 576) await page.locator(".navbar-toggler").click();
         const avatar = await page.locator(".about-avatar").boundingBox();
         const oldAvatar = PNG.sync.read(await page.screenshot({ clip: avatar }));
         await page.locator('a.nav-link[href$="/zh/blog/"]').click({ noWaitAfter: true });

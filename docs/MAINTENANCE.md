@@ -36,6 +36,7 @@ Submission-stage papers show their status without JCR/IF. Retain supplied metric
 
 - Academic Sans / Topaz Nord; body 16px/1.8, H1–H4 28/22/18/16px with narrow-screen adjustments. English prose is justified; Chinese and structured metadata retain their alignment.
 - Preserve shared sidebar/header geometry, SVG tools, classic scrollbar space, native links/history, image decoding/preloads and reduced-motion/browser fallbacks. Content/theme fades are 200/240ms.
+- Below 576px, navigation stays visible in two 44px rows: the localized logo and tools above four equal section links. Reserve the full 88px header for content and anchors; desktop remains 60px. Details highlight their parent section.
 - Project/blog columns are 760px; About aligns with header tools. Projects use one list, date/type/directions in one row and a kind-only detail-title badge. No project TOC, reading time, standalone outcomes or empty resources.
 - Blog covers are optional; images retain dimensions/proportions and height limits. Code/tables/formulas scroll locally; TOCs switch between a right sidebar and native inline disclosure.
 

@@ -3,6 +3,7 @@ const playwright = require("@playwright/test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { checkNavigation, checkStaticNavigation } = require("./navigation_checks.cjs");
 const checkSummaries = require("./summary_checks.cjs");
 const checkLocalMath = require("./math_checks.cjs");
 const checkProjectVideo = require("./project_video_checks.cjs");
@@ -30,6 +31,7 @@ function observe(page) {
   page.on("pageerror", (error) => report.errors.push({ url: page.url(), error: error.message }));
 }
 async function layout(page) {
+  await checkNavigation(page);
   const result = await page.evaluate(async () => {
     const rect = (selector) => {
       const element = document.querySelector(selector);
@@ -73,10 +75,6 @@ async function layout(page) {
   );
   assert.ok(!result.footer);
   return result;
-}
-async function nav(page, open = true) {
-  const toggle = page.locator("[data-site-nav-toggle]");
-  if ((await toggle.isVisible()) && ((await toggle.getAttribute("aria-expanded")) === "true") !== open) await toggle.click();
 }
 async function state(page, theme) {
   await page.waitForFunction(
@@ -138,7 +136,6 @@ async function reading(page) {
 async function controls(page, theme) {
   await visit(page, `${base}/zh/projects/`);
   const before = await layout(page);
-  await nav(page);
   assert.equal(await page.locator(".nav-tools .site-nav-tool").count(), 2);
   const tools = await page.locator(".nav-tools .site-nav-tool").evaluateAll((elements) =>
     elements.map((e) => {
@@ -147,14 +144,14 @@ async function controls(page, theme) {
     })
   );
   assert.ok(Math.abs(tools[0].y - tools[1].y) < 1);
-  assert.ok(tools.every((r) => Math.abs(r.width - 32) < 1 && Math.abs(r.height - 32) < 1));
+  const toolSize = page.viewportSize().width < 576 ? 44 : 32;
+  assert.ok(tools.every((r) => Math.abs(r.width - toolSize) < 1 && Math.abs(r.height - toolSize) < 1));
   const background = await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor);
   await page.locator("#light-toggle").click();
   await state(page, theme === "dark" ? "light" : "dark");
   assert.notEqual(await page.locator("body").evaluate((element) => getComputedStyle(element).backgroundColor), background);
   await page.locator("#light-toggle").click();
   await state(page, theme);
-  await nav(page, false);
   const after = await layout(page);
   for (const key of ["profile", "main"])
     for (const axis of ["x", "y", "width"]) assert.ok(Math.abs(after[key][axis] - before[key][axis]) < 1, `Theme moved ${key} ${axis}`);
@@ -166,7 +163,6 @@ async function controls(page, theme) {
   await settled(page);
   assert.equal(await page.locator(".project-meta").count(), 1);
   assert.equal(await page.locator(".project-section-nav").count(), 0);
-  await nav(page);
   const translated = await page.locator("[data-language-switch]").getAttribute("href");
   await page.locator("[data-language-switch]").click();
   await page.waitForURL(new URL(translated, base).href);
@@ -212,7 +208,6 @@ async function viewer(browser) {
     assert.deepEqual(expanded.parts.find((x) => x.id === "rear").offset, expanded.parts.find((x) => x.id === "clip").offset);
     await frame.getByRole("button", { name: "复位", exact: true }).click();
     assert.equal(await frame.evaluate(() => window.voiceTerminal.snapshot().progress), 0);
-    await nav(page);
     await page.locator("#light-toggle").click();
     await state(page, "light");
     await frame.waitForFunction(() => document.documentElement.dataset.theme === "light");
@@ -309,6 +304,7 @@ async function viewer(browser) {
           `${engine}: ${width}px ${theme}: sections, sidebar, theme, language, project entry/return, outline/return, formulas, copy and back-to-top passed.`
         );
       }
+    await checkStaticNavigation(browser, base);
     await viewer(browser);
     const unavailable = await browser.newContext();
     await unavailable.addInitScript(() => {

@@ -1,6 +1,7 @@
 // Run against bin/dev start. Reuse core's initialization and persisted preference.
 const { chromium } = require("@playwright/test");
 const assert = require("node:assert/strict");
+const { checkNavigation } = require("./navigation_checks.cjs");
 const base = process.env.PERSONAL_SITE_URL || "http://127.0.0.1:4000/zqdelta";
 
 async function themeState(page, expected) {
@@ -176,7 +177,7 @@ async function paletteSwitch(page) {
           try {
             page.on("pageerror", (error) => errors.push(error.message));
             await page.goto(`${base}${locale}/projects/multimodal-sentiment-analysis/`, { waitUntil: "domcontentloaded" });
-            if (width < 576) await page.locator("[data-site-nav-toggle]").click();
+            await checkNavigation(page);
             const language = page.locator("[data-language-switch]");
             const button = page.locator("#light-toggle");
             await language.waitFor({ state: "visible" });
@@ -224,7 +225,6 @@ async function paletteSwitch(page) {
             await page.keyboard.press("Enter");
             await page.waitForURL(destination);
             assert.equal(await page.locator("html").getAttribute("lang"), locale === "/zh" ? "en" : "zh-CN");
-            if (width < 576) await page.locator("[data-site-nav-toggle]").click();
             await themeState(page, selected);
             const returnPath = await page.locator("[data-language-switch]").getAttribute("href");
             assert.equal(new URL(returnPath, base).pathname, originalPath, "Language switching must retain the corresponding project");
@@ -244,7 +244,6 @@ async function paletteSwitch(page) {
       page.on("pageerror", (error) => errors.push(error.message));
       if (mode === "unsupported") await page.addInitScript(() => (document.startViewTransition = undefined));
       await page.goto(`${base}/zh/projects/`, { waitUntil: "domcontentloaded" });
-      await page.locator(".navbar-toggler").click();
       await page.evaluate(async () => {
         await document.fonts.ready;
         toggleThemeSetting();

@@ -42,7 +42,6 @@ html.site-theme-changing
     #back-to-top,
     #navbar .site-nav-tool,
     #navbar .nav-link,
-    #navbar .icon-bar,
     .about-contact-links a,
     .home-content a,
     .blog-toc-list a,
@@ -207,7 +206,7 @@ summary::-webkit-details-marker {
 }
 
 .projects-page .nano-list > li {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: calc(var(--site-header-height) + 1.75rem);
 }
 
 .projects-page > .nano-header h1 {
@@ -923,7 +922,7 @@ details[open] > summary > .arrow-down {
   margin: 2rem 0 0.75rem;
   font-size: 1.125rem;
   font-weight: 600;
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(var(--site-header-height) + 1.25rem);
 }
 
 .nano-prose img {
@@ -949,7 +948,7 @@ details[open] > summary > .arrow-down {
 }
 
 .blog-page .nano-list > li {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: calc(var(--site-header-height) + 2.25rem);
 }
 
 .blog-card {
@@ -1113,7 +1112,7 @@ html[data-theme="dark"] .blog-reading-layout {
 .blog-detail .nano-prose :is(h2, h3, h4) {
   font-weight: 650;
   line-height: 1.5;
-  scroll-margin-top: 6rem;
+  scroll-margin-top: calc(var(--site-header-height) + 2.25rem);
 }
 
 .blog-detail .nano-prose strong {
@@ -1626,24 +1625,108 @@ html.site-theme-transition::view-transition-new(page-content) {
   justify-content: flex-end;
 }
 
+.site-mobile-brand {
+  display: none;
+}
+
+#navbarNav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+}
+
+#navbar .navbar-menu-list {
+  flex-direction: row;
+  align-items: center;
+}
+
 @media (max-width: 575px) {
-  #navbar .navbar-toggler {
+  #navbar {
+    border-bottom: 0;
+    box-shadow: inset 0 -1px 0 var(--site-border);
+  }
+  #navbar > .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 44px 44px;
+    grid-template-areas: "brand tools" "menu menu";
+    min-height: var(--site-header-height);
+    padding-inline: 0;
+  }
+  #navbar .site-mobile-brand {
+    grid-area: brand;
     display: inline-flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--site-radius-control);
+  }
+  #navbar .site-mobile-brand img {
+    width: 28px;
+    height: 28px;
+  }
+  #navbar .site-mobile-brand:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: -2px;
+  }
+  #navbar .nav-tools {
+    grid-area: tools;
+    padding: 0;
+  }
+  #navbar .site-nav-tool {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  #navbarNav {
+    grid-area: menu;
+    min-width: 0;
+  }
+  #navbar .navbar-menu-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    margin: 0;
+  }
+  #navbar .nav-item {
+    min-width: 0;
+  }
+  #navbar .nav-link {
+    position: relative;
+    display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    height: 44px;
-    min-width: 44px;
-    margin-block: calc((var(--site-header-height) - 1px - 44px) / 2);
-    padding: 0 12px;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 1rem;
+    line-height: 1.25;
+    white-space: nowrap;
+    color: var(--site-text);
   }
-  #navbar .navbar-toggler .icon-bar {
-    flex: 0 0 2px;
-    margin: 0;
-    transition:
-      transform var(--site-motion-expand) ease,
-      opacity var(--site-motion-expand) ease;
+  #navbar .nav-link:hover,
+  #navbar .nav-item.active .nav-link {
+    color: var(--site-accent);
+  }
+  #navbar .nav-item.active .nav-link {
+    font-weight: 650;
+  }
+  #navbar .nav-item.active .nav-link::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    transform: translateX(-50%);
+  }
+  #navbar .nav-link:focus-visible {
+    outline: 2px solid var(--site-accent);
+    outline-offset: -3px;
+    border-radius: var(--site-radius-control);
   }
   .blog-card,
   .blog-card.has-cover {
@@ -1754,25 +1837,6 @@ html.site-theme-transition::view-transition-new(page-content) {
 
   .detail-header {
     margin-top: 1.75rem;
-  }
-  #navbarNav {
-    display: grid !important;
-    grid-template-rows: 0fr;
-    flex-basis: 100%;
-    overflow: hidden;
-    visibility: hidden;
-    transition:
-      grid-template-rows var(--site-motion-expand) ease,
-      visibility var(--site-motion-expand);
-  }
-  #navbarNav.show {
-    grid-template-rows: 1fr;
-    visibility: visible;
-  }
-  #navbarNav > ul {
-    min-height: 0;
-    overflow: hidden;
-    margin: 0;
   }
 }
 

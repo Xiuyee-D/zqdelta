@@ -85,9 +85,7 @@ async function screenshot(page, name) {
           assert.notEqual(await frame.evaluate(() => window.voiceTerminal.snapshot().yaw), yaw);
           await page.keyboard.press("Home");
           assert.equal(await frame.evaluate(() => window.voiceTerminal.snapshot().yaw), yaw);
-          if (width <= 575) await page.locator("[data-site-nav-toggle]").click();
           await page.locator("#light-toggle").click();
-          if (width <= 575) await page.locator("[data-site-nav-toggle]").click();
           await frame.waitForFunction((expected) => document.documentElement.dataset.theme === expected, theme === "light" ? "dark" : "light");
           const stage = await frame.locator("canvas").boundingBox();
           const scroll = await page.evaluate(() => scrollY);
