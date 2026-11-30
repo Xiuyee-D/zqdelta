@@ -22,8 +22,6 @@ Usage: ./bin/dev <command>
   build    Build production output into _site/ using _config.yml
   check [--final]  Run checks and build; --final also requires synchronized English
   translations [--record]  Check English synchronization (record only after translating)
-  audit-setup  Install optional project-local axe/Lighthouse tools
-  audit [--axe|--lighthouse]  Build and audit the local production site
   bundle   Run a Bundler command in the image, e.g. ./bin/dev bundle exec jekyll --version
 HELP
 }
@@ -207,24 +205,6 @@ case "${1:-help}" in
         run_bundle exec jekyll build
         ;;
     translations) shift; run_bundle exec ruby bin/check-translations.rb "$@" ;;
-    audit-setup)
-        audit_packages=()
-        while IFS= read -r audit_package; do audit_packages+=("$audit_package"); done < <(node test/personal_site_quality.cjs --packages)
-        if [[ ${#audit_packages[@]} -eq 0 ]]; then
-            echo 'Unable to resolve optional audit packages; check Node/npm.' >&2
-            exit 1
-        fi
-        npm install --prefix .dev-tools/quality-tools --no-save --package-lock=false --ignore-scripts "${audit_packages[@]}"
-        ;;
-    audit)
-        if [[ $# -gt 2 ]] || [[ -n "${2:-}" && "${2:-}" != --axe && "${2:-}" != --lighthouse ]]; then
-            echo 'Usage: ./bin/dev audit [--axe|--lighthouse]' >&2
-            exit 2
-        fi
-        run_bundle exec jekyll build
-        shift
-        node test/personal_site_quality.cjs "$@"
-        ;;
     bundle) shift; run_bundle "$@" ;;
     help|-h|--help) usage ;;
     *) usage >&2; exit 2 ;;

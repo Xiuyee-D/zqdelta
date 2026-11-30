@@ -70,7 +70,7 @@ requireCondition(
     .createHash("sha256")
     .update(fs.readFileSync(profileData.source.slice(1)))
     .digest("hex") === profileData.source_sha256,
-  "Avatar source changed: rebuild its derivatives with bin/build-profile-images.rb."
+  "Avatar source changed: regenerate its WebP derivatives and update _data/profile_image.json."
 );
 for (const image of profileData.files) {
   const file = image.path.slice(1);

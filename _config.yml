@@ -76,6 +76,9 @@ exclude:
   - _site/
   - AGENTS.md
   - al-folio-upgrade-report.md
+  - assets/fonts/README.md
+  - assets/img/brand/README.md
+  - assets/js/third-party/README.md
   - bin/
   - CLAUDE.md
   - Dockerfile.dev

@@ -17,6 +17,7 @@ node_modules/
 .claude/
 .codex/
 .gemini/
+/AGENTS.md
 /CLAUDE.md
 /.github/copilot-instructions.md
 /.github/instructions/
